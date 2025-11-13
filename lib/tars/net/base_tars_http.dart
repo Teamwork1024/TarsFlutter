@@ -13,7 +13,7 @@ import 'package:tars_flutter/tars/tup/tup_result_exception.dart';
 
 import 'package:encrypt/encrypt.dart' as Encrypt;
 
-const String kAESEncodeKey = 'qRRQX6viVNqHYYKL58ZVAw==';
+const String kAESEncodeKey = '4aNBY7wUmdKDey4FPYbliQ==';
 
 //tup网络请求封装
 //注意:只支持 PACKET_TYPE_TUP3 = 3 类型的封包
@@ -30,9 +30,9 @@ class BaseTarsHttp {
       {this.timeOut = 60000, this.debugLog = false}) {
     dio = Dio(BaseOptions(
         connectTimeout: Duration(milliseconds: timeOut),
-        baseUrl: baseUrl, 
+        baseUrl: baseUrl,
         responseType: ResponseType.bytes,
-        headers: {HttpHeaders.contentTypeHeader: "application/x-wup"}));
+        headers: {HttpHeaders.contentTypeHeader: "application/x-wup","factor":"qa49md"}));
     if (debugLog) {
       dio.interceptors.add(LogInterceptor(responseBody: false)); //开启请求日志
     }
@@ -57,6 +57,7 @@ class BaseTarsHttp {
     Uint8List _data = buildRequest(methodName, tReq);
     Uint8List encodeData = needEncode ? _encode(_data) : _data;
     dio.options.headers[HttpHeaders.contentLengthHeader] = encodeData.length;
+    dio.options.headers['factor'] = 'qa49md';
     logger.d("send tupRequest, path:$path, methodName:$methodName, needEncode:$needEncode");
     final _result = await dio.post<List<int>>(
       path,
@@ -76,6 +77,7 @@ class BaseTarsHttp {
       String methodName, REQ tReq) async {
     final _data = buildRequest(methodName, tReq);
     dio.options.headers[HttpHeaders.contentLengthHeader] = _data.lengthInBytes;
+    dio.options.headers['factor'] = 'qa49md';
     logger.d("send tupRequestNoRsp, methodName:$methodName");
     final _result = await dio.post<List<int>>(
       path,
@@ -136,7 +138,7 @@ class BaseTarsHttp {
     REQ req = respPack.get<REQ>("tReq", tRsp);
     return req;
   }
-  
+
   //无response解包
   TupResponse<void> tupEmptyResponseDecode(String methodName, List<int> list) {
     var bytes = Uint8List.fromList(list);
@@ -168,7 +170,7 @@ class BaseTarsHttp {
   Uint8List _encode(Uint8List origin) {
 
     // origin = Uint8List.fromList(utf8.encode("1234567890"));//Utf8Encoder().convert("1234567890");
-    
+
     final key = Encrypt.Key.fromBase64(kAESEncodeKey);
     // final IV = Encrypt.IV.fromUtf8("0000000000000000");
 
