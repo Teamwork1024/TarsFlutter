@@ -13,7 +13,7 @@ import 'package:tars_flutter/tars/tup/tup_result_exception.dart';
 
 import 'package:encrypt/encrypt.dart' as Encrypt;
 
-const String kAESEncodeKey = 'qRRQX6viVNqHYYKL58ZVAw==';
+// const String kAESEncodeKey = 'qRRQX6viVNqHYYKL58ZVAw==';
 
 //tup网络请求封装
 //注意:只支持 PACKET_TYPE_TUP3 = 3 类型的封包
@@ -25,9 +25,11 @@ class BaseTarsHttp {
   var debugLog = false;
   late final dio;
   final logger = Logger();
+  String encodeKey;
+  String factor;
 
   BaseTarsHttp(this.baseUrl, this.path, this.servantName,
-      {this.timeOut = 60000, this.debugLog = false}) {
+      {this.timeOut = 60000, this.debugLog = false, required this.encodeKey, required this.factor}) {
     dio = Dio(BaseOptions(
         connectTimeout: Duration(milliseconds: timeOut),
         baseUrl: baseUrl, 
@@ -57,6 +59,7 @@ class BaseTarsHttp {
     Uint8List _data = buildRequest(methodName, tReq);
     Uint8List encodeData = needEncode ? _encode(_data) : _data;
     dio.options.headers[HttpHeaders.contentLengthHeader] = encodeData.length;
+    dio.options.headers['factor'] = factor;
     logger.d("send tupRequest, path:$path, methodName:$methodName, needEncode:$needEncode");
     final _result = await dio.post<List<int>>(
       path,
@@ -76,6 +79,7 @@ class BaseTarsHttp {
       String methodName, REQ tReq) async {
     final _data = buildRequest(methodName, tReq);
     dio.options.headers[HttpHeaders.contentLengthHeader] = _data.lengthInBytes;
+    dio.options.headers['factor'] = factor;
     logger.d("send tupRequestNoRsp, methodName:$methodName");
     final _result = await dio.post<List<int>>(
       path,
@@ -149,27 +153,27 @@ class BaseTarsHttp {
     return TupResponse<void>(code: code);
   }
 
-  String _encodetoString(Uint8List origin) {
-
-    origin = Uint8List.fromList(utf8.encode("123456789"));//Utf8Encoder().convert("1234567890");
-
-    final key = Encrypt.Key.fromBase64(kAESEncodeKey);
-    // final IV = Encrypt.IV.fromUtf8("0000000000000000");
-
-    //AES Encode
-    //设置ecb模式
-    final encrypter = Encrypt.Encrypter(
-        Encrypt.AES(key, mode: Encrypt.AESMode.ecb, padding: 'PKCS7'));
-    //Encode return base64
-    String aesEncodedStr = encrypter.encryptBytes(origin, iv: null).base64;
-    return aesEncodedStr;
-  }
+  // String _encodetoString(Uint8List origin) {
+  //
+  //   origin = Uint8List.fromList(utf8.encode("123456789"));//Utf8Encoder().convert("1234567890");
+  //
+  //   final key = Encrypt.Key.fromBase64(kAESEncodeKey);
+  //   // final IV = Encrypt.IV.fromUtf8("0000000000000000");
+  //
+  //   //AES Encode
+  //   //设置ecb模式
+  //   final encrypter = Encrypt.Encrypter(
+  //       Encrypt.AES(key, mode: Encrypt.AESMode.ecb, padding: 'PKCS7'));
+  //   //Encode return base64
+  //   String aesEncodedStr = encrypter.encryptBytes(origin, iv: null).base64;
+  //   return aesEncodedStr;
+  // }
 
   Uint8List _encode(Uint8List origin) {
 
     // origin = Uint8List.fromList(utf8.encode("1234567890"));//Utf8Encoder().convert("1234567890");
     
-    final key = Encrypt.Key.fromBase64(kAESEncodeKey);
+    final key = Encrypt.Key.fromBase64(encodeKey);
     // final IV = Encrypt.IV.fromUtf8("0000000000000000");
 
     //AES Encode
@@ -193,7 +197,7 @@ class BaseTarsHttp {
     Encrypted aesEncodeData = Encrypt.Encrypted.fromBase64(origin);
 
     //AES Decode
-    final key = Encrypt.Key.fromBase64(kAESEncodeKey);
+    final key = Encrypt.Key.fromBase64(encodeKey);
     final encrypter = Encrypt.Encrypter(
         Encrypt.AES(key, mode: Encrypt.AESMode.ecb, padding: 'PKCS7'));
 

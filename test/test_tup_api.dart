@@ -13,7 +13,7 @@ class TestTupApi {
 
   BaseTarsHttp getBaseTarsHttp() {
     if (baseTarsHttp == null) {
-      baseTarsHttp = BaseTarsHttp(tarsUrl, "/tup", "testui");
+      baseTarsHttp = BaseTarsHttp(tarsUrl, "/tup", "testui", encodeKey: '1234567890123456');
       return baseTarsHttp!;
     } else {
       return baseTarsHttp!;
